@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Autocomplete } from './Autocomplete'
 import { APPLICATION_STATUSES } from '../types'
 import type { Application, ApplicationCreate } from '../types'
 
@@ -6,6 +7,9 @@ interface ApplicationFormProps {
   initialData?: Application
   onSubmit: (data: ApplicationCreate) => Promise<void>
   onCancel: () => void
+  companyOptions: string[]
+  roleOptions: string[]
+  locationOptions: string[]
 }
 
 function toFormData(app?: Application): ApplicationCreate {
@@ -39,6 +43,9 @@ export function ApplicationForm({
   initialData,
   onSubmit,
   onCancel,
+  companyOptions,
+  roleOptions,
+  locationOptions,
 }: ApplicationFormProps) {
   const [formData, setFormData] = useState<ApplicationCreate>(toFormData(initialData))
   const [submitting, setSubmitting] = useState(false)
@@ -82,34 +89,32 @@ export function ApplicationForm({
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col text-sm text-gray-700">
             Company
-            <input
+            <Autocomplete
               required
               value={formData.company}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, company: e.target.value }))
+              onChange={(value) =>
+                setFormData((prev) => ({ ...prev, company: value }))
               }
-              className="mt-1 rounded border border-gray-300 px-2 py-1"
+              options={companyOptions}
             />
           </label>
           <label className="flex flex-col text-sm text-gray-700">
             Role
-            <input
+            <Autocomplete
               required
               value={formData.role}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, role: e.target.value }))
-              }
-              className="mt-1 rounded border border-gray-300 px-2 py-1"
+              onChange={(value) => setFormData((prev) => ({ ...prev, role: value }))}
+              options={roleOptions}
             />
           </label>
           <label className="flex flex-col text-sm text-gray-700">
             Location
-            <input
+            <Autocomplete
               value={formData.location ?? ''}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, location: e.target.value }))
+              onChange={(value) =>
+                setFormData((prev) => ({ ...prev, location: value }))
               }
-              className="mt-1 rounded border border-gray-300 px-2 py-1"
+              options={locationOptions}
             />
           </label>
           <label className="flex flex-col text-sm text-gray-700">

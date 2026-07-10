@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { ApplicationFilters } from './components/ApplicationFilters'
 import { ApplicationForm } from './components/ApplicationForm'
 import { ApplicationList } from './components/ApplicationList'
 import {
@@ -7,7 +8,11 @@ import {
   listApplications,
   updateApplication,
 } from './api/applications'
-import type { Application, ApplicationCreate } from './types'
+import type { Application, ApplicationCreate, ApplicationStatus } from './types'
+
+function distinctSorted(values: string[]): string[] {
+  return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b))
+}
 
 function App() {
   const [applications, setApplications] = useState<Application[]>([])
@@ -17,6 +22,38 @@ function App() {
     null,
   )
   const [isFormOpen, setIsFormOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'All'>('All')
+
+  const filteredApplications = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+    return applications.filter((app) => {
+      if (statusFilter !== 'All' && app.status !== statusFilter) return false
+      if (!query) return true
+      return (
+        app.company.toLowerCase().includes(query) ||
+        app.role.toLowerCase().includes(query)
+      )
+    })
+  }, [applications, searchQuery, statusFilter])
+
+  const companyOptions = useMemo(
+    () => distinctSorted(applications.map((app) => app.company)),
+    [applications],
+  )
+  const roleOptions = useMemo(
+    () => distinctSorted(applications.map((app) => app.role)),
+    [applications],
+  )
+  const locationOptions = useMemo(
+    () =>
+      distinctSorted(
+        applications
+          .map((app) => app.location)
+          .filter((location): location is string => Boolean(location)),
+      ),
+    [applications],
+  )
 
   useEffect(() => {
     refreshApplications()
@@ -79,11 +116,18 @@ function App() {
           <p className="mb-4 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>
         )}
 
+        <ApplicationFilters
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+        />
+
         {loading ? (
           <p className="text-gray-500">Loading...</p>
         ) : (
           <ApplicationList
-            applications={applications}
+            applications={filteredApplications}
             onEdit={openEditForm}
             onDelete={handleDelete}
           />
@@ -94,6 +138,9 @@ function App() {
             initialData={editingApplication ?? undefined}
             onSubmit={handleSubmit}
             onCancel={() => setIsFormOpen(false)}
+            companyOptions={companyOptions}
+            roleOptions={roleOptions}
+            locationOptions={locationOptions}
           />
         )}
       </div>
