@@ -50,18 +50,20 @@ export function ApplicationForm({
     <div className="fixed inset-0 flex items-center justify-center bg-black/40 p-4">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg rounded-lg bg-white p-6 shadow-lg"
+        className="w-full max-w-lg rounded-lg bg-white p-6 shadow-lg dark:bg-gray-800"
       >
-        <h2 className="mb-4 text-xl font-semibold text-gray-900">
+        <h2 className="mb-4 text-xl font-semibold text-gray-900 dark:text-gray-100">
           {initialData ? 'Edit Application' : 'Add Application'}
         </h2>
 
         {error && (
-          <p className="mb-4 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>
+          <p className="mb-4 rounded bg-red-50 p-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+            {error}
+          </p>
         )}
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="flex flex-col text-sm text-gray-700">
+          <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
             Company
             <Autocomplete
               required
@@ -72,7 +74,7 @@ export function ApplicationForm({
               options={companyOptions}
             />
           </label>
-          <label className="flex flex-col text-sm text-gray-700">
+          <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
             Role
             <Autocomplete
               required
@@ -81,7 +83,7 @@ export function ApplicationForm({
               options={roleOptions}
             />
           </label>
-          <label className="flex flex-col text-sm text-gray-700">
+          <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
             Location
             <Autocomplete
               value={formData.location ?? ''}
@@ -91,7 +93,7 @@ export function ApplicationForm({
               options={locationOptions}
             />
           </label>
-          <label className="flex flex-col text-sm text-gray-700">
+          <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
             Status
             <select
               value={formData.status}
@@ -101,7 +103,7 @@ export function ApplicationForm({
                   status: e.target.value as ApplicationCreate['status'],
                 }))
               }
-              className="mt-1 rounded border border-gray-300 px-2 py-1"
+              className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
             >
               {APPLICATION_STATUSES.map((status) => (
                 <option key={status} value={status}>
@@ -110,7 +112,7 @@ export function ApplicationForm({
               ))}
             </select>
           </label>
-          <label className="flex flex-col text-sm text-gray-700">
+          <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
             Date Posted
             <input
               type="date"
@@ -118,10 +120,10 @@ export function ApplicationForm({
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, date_posted: e.target.value }))
               }
-              className="mt-1 rounded border border-gray-300 px-2 py-1"
+              className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
             />
           </label>
-          <label className="flex flex-col text-sm text-gray-700">
+          <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
             Date Applied
             <input
               type="date"
@@ -129,20 +131,20 @@ export function ApplicationForm({
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, date_applied: e.target.value }))
               }
-              className="mt-1 rounded border border-gray-300 px-2 py-1"
+              className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
             />
           </label>
-          <label className="col-span-2 flex flex-col text-sm text-gray-700">
+          <label className="col-span-2 flex flex-col text-sm text-gray-700 dark:text-gray-300">
             Job Posting URL
             <input
               value={formData.job_posting_url ?? ''}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, job_posting_url: e.target.value }))
               }
-              className="mt-1 rounded border border-gray-300 px-2 py-1"
+              className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
             />
           </label>
-          <label className="col-span-2 flex flex-col text-sm text-gray-700">
+          <label className="col-span-2 flex flex-col text-sm text-gray-700 dark:text-gray-300">
             Job Summary
             <textarea
               value={formData.job_summary ?? ''}
@@ -150,10 +152,10 @@ export function ApplicationForm({
                 setFormData((prev) => ({ ...prev, job_summary: e.target.value }))
               }
               rows={2}
-              className="mt-1 rounded border border-gray-300 px-2 py-1"
+              className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
             />
           </label>
-          <label className="col-span-2 flex flex-col text-sm text-gray-700">
+          <label className="col-span-2 flex flex-col text-sm text-gray-700 dark:text-gray-300">
             Notes
             <textarea
               value={formData.notes ?? ''}
@@ -161,7 +163,7 @@ export function ApplicationForm({
                 setFormData((prev) => ({ ...prev, notes: e.target.value }))
               }
               rows={2}
-              className="mt-1 rounded border border-gray-300 px-2 py-1"
+              className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
             />
           </label>
         </div>
@@ -170,14 +172,14 @@ export function ApplicationForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100"
+            className="rounded px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
           >
             {submitting ? 'Saving...' : 'Save'}
           </button>

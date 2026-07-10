@@ -1,9 +1,11 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Autocomplete } from './Autocomplete'
+import { ThemeToggle } from './ThemeToggle'
 import { formatDateOnly, toFormData } from '../utils'
 import { createEvent, deleteEvent, listEvents, updateEvent } from '../api/events'
 import { updateApplication } from '../api/applications'
 import { APPLICATION_STATUSES } from '../types'
+import type { Theme } from '../hooks/useTheme'
 import type { Application, ApplicationCreate, Event, EventCreate } from '../types'
 
 interface ApplicationDetailProps {
@@ -13,6 +15,8 @@ interface ApplicationDetailProps {
   companyOptions: string[]
   roleOptions: string[]
   locationOptions: string[]
+  theme: Theme
+  onToggleTheme: () => void
 }
 
 // Uniform row shape for the events table covering both persisted events and
@@ -168,7 +172,7 @@ function ChevronIcon({ expanded }: { expanded: boolean }) {
 
 const inlineInputClass =
   'w-full rounded border border-transparent bg-white px-2 py-1 text-sm ' +
-  'focus:border-blue-400 focus:outline-none'
+  'focus:border-blue-400 focus:outline-none dark:bg-gray-800 dark:text-gray-100'
 
 // Textarea that grows with its content so long interview notes never scroll
 // inside a tiny box; height re-syncs whenever the value changes.
@@ -196,7 +200,7 @@ function AutoGrowTextarea({
       value={value}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
-      className="min-h-40 w-full resize-none rounded border border-gray-300 bg-white p-3 text-sm focus:border-blue-400 focus:outline-none"
+      className="min-h-40 w-full resize-none rounded border border-gray-300 bg-white p-3 text-sm focus:border-blue-400 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
     />
   )
 }
@@ -208,6 +212,8 @@ export function ApplicationDetail({
   companyOptions,
   roleOptions,
   locationOptions,
+  theme,
+  onToggleTheme,
 }: ApplicationDetailProps) {
   const [savedAppData, setSavedAppData] = useState<ApplicationCreate>(() =>
     toFormData(application),
@@ -390,47 +396,55 @@ export function ApplicationDetail({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="sticky top-0 z-20 border-b border-gray-200 bg-white shadow-sm">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="sticky top-0 z-20 border-b border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-8 py-4">
           <div className="flex items-center gap-4">
             <button
               onClick={handleClose}
-              className="rounded px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100"
+              className="rounded px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
             >
               &larr; Back
             </button>
-            <h1 className="text-xl font-semibold text-gray-900">
+            <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
               {savedAppData.company}
-              <span className="font-normal text-gray-500"> — {savedAppData.role}</span>
+              <span className="font-normal text-gray-500 dark:text-gray-400">
+                {' '}
+                — {savedAppData.role}
+              </span>
             </h1>
           </div>
           <div className="flex items-center gap-3">
             {isDirty && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
                 Unsaved changes
               </span>
             )}
             <button
               onClick={handleSave}
               disabled={!isDirty || saving}
-              className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
             >
               {saving ? 'Saving...' : 'Save Changes'}
             </button>
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </div>
         </div>
       </div>
 
       <div className="mx-auto max-w-5xl px-8 py-6">
         {error && (
-          <p className="mb-4 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>
+          <p className="mb-4 rounded bg-red-50 p-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+            {error}
+          </p>
         )}
 
-        <section className="mb-8 rounded-lg bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold text-gray-900">Application</h2>
+        <section className="mb-8 rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
+          <h2 className="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">
+            Application
+          </h2>
           <div className="grid grid-cols-2 gap-4">
-            <label className="flex flex-col text-sm text-gray-700">
+            <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
               Company
               <Autocomplete
                 required
@@ -441,7 +455,7 @@ export function ApplicationDetail({
                 options={companyOptions}
               />
             </label>
-            <label className="flex flex-col text-sm text-gray-700">
+            <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
               Role
               <Autocomplete
                 required
@@ -452,7 +466,7 @@ export function ApplicationDetail({
                 options={roleOptions}
               />
             </label>
-            <label className="flex flex-col text-sm text-gray-700">
+            <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
               Location
               <Autocomplete
                 value={draftAppData.location ?? ''}
@@ -462,7 +476,7 @@ export function ApplicationDetail({
                 options={locationOptions}
               />
             </label>
-            <label className="flex flex-col text-sm text-gray-700">
+            <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
               Status
               <select
                 value={draftAppData.status}
@@ -472,7 +486,7 @@ export function ApplicationDetail({
                     status: e.target.value as ApplicationCreate['status'],
                   }))
                 }
-                className="mt-1 rounded border border-gray-300 px-2 py-1"
+                className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
               >
                 {APPLICATION_STATUSES.map((status) => (
                   <option key={status} value={status}>
@@ -481,7 +495,7 @@ export function ApplicationDetail({
                 ))}
               </select>
             </label>
-            <label className="flex flex-col text-sm text-gray-700">
+            <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
               Date Posted
               <input
                 type="date"
@@ -489,10 +503,10 @@ export function ApplicationDetail({
                 onChange={(e) =>
                   setDraftAppData((prev) => ({ ...prev, date_posted: e.target.value }))
                 }
-                className="mt-1 rounded border border-gray-300 px-2 py-1"
+                className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
               />
             </label>
-            <label className="flex flex-col text-sm text-gray-700">
+            <label className="flex flex-col text-sm text-gray-700 dark:text-gray-300">
               Date Applied
               <input
                 type="date"
@@ -503,10 +517,10 @@ export function ApplicationDetail({
                     date_applied: e.target.value,
                   }))
                 }
-                className="mt-1 rounded border border-gray-300 px-2 py-1"
+                className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
               />
             </label>
-            <label className="col-span-2 flex flex-col text-sm text-gray-700">
+            <label className="col-span-2 flex flex-col text-sm text-gray-700 dark:text-gray-300">
               Job Posting URL
               <input
                 value={draftAppData.job_posting_url ?? ''}
@@ -516,10 +530,10 @@ export function ApplicationDetail({
                     job_posting_url: e.target.value,
                   }))
                 }
-                className="mt-1 rounded border border-gray-300 px-2 py-1"
+                className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
               />
             </label>
-            <label className="col-span-2 flex flex-col text-sm text-gray-700">
+            <label className="col-span-2 flex flex-col text-sm text-gray-700 dark:text-gray-300">
               Job Summary
               <textarea
                 value={draftAppData.job_summary ?? ''}
@@ -527,10 +541,10 @@ export function ApplicationDetail({
                   setDraftAppData((prev) => ({ ...prev, job_summary: e.target.value }))
                 }
                 rows={3}
-                className="mt-1 rounded border border-gray-300 px-2 py-1"
+                className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
               />
             </label>
-            <label className="col-span-2 flex flex-col text-sm text-gray-700">
+            <label className="col-span-2 flex flex-col text-sm text-gray-700 dark:text-gray-300">
               Notes
               <textarea
                 value={draftAppData.notes ?? ''}
@@ -538,7 +552,7 @@ export function ApplicationDetail({
                   setDraftAppData((prev) => ({ ...prev, notes: e.target.value }))
                 }
                 rows={3}
-                className="mt-1 rounded border border-gray-300 px-2 py-1"
+                className="mt-1 rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
               />
             </label>
           </div>
@@ -546,31 +560,33 @@ export function ApplicationDetail({
 
         <section>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Events</h2>
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              Events
+            </h2>
             <button
               onClick={handleAddEvent}
-              className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
             >
               + Add Event
             </button>
           </div>
 
           {loadingEvents ? (
-            <p className="text-gray-500">Loading events...</p>
+            <p className="text-gray-500 dark:text-gray-400">Loading events...</p>
           ) : draftEvents.length === 0 ? (
-            <p className="text-gray-500">
+            <p className="text-gray-500 dark:text-gray-400">
               No events yet. Add one to start tracking interviews and follow-ups.
             </p>
           ) : (
-            <table className="w-full border-collapse overflow-hidden rounded-lg bg-white shadow-sm">
+            <table className="w-full border-collapse overflow-hidden rounded-lg bg-white shadow-sm dark:bg-gray-800">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50 text-left text-sm text-gray-600">
+                <tr className="border-b border-gray-200 bg-gray-50 text-left text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
                   <th className="w-6 px-2 py-2" />
                   {EVENT_COLUMNS.map(({ key, label }) => (
                     <th
                       key={key}
                       onClick={() => handleEventSort(key)}
-                      className="cursor-pointer select-none px-4 py-2 font-medium hover:text-gray-900"
+                      className="cursor-pointer select-none px-4 py-2 font-medium hover:text-gray-900 dark:hover:text-gray-100"
                     >
                       {label}
                       {eventSort?.column === key && (
@@ -594,12 +610,12 @@ export function ApplicationDetail({
                       onClick={() => {
                         if (!isEditing) setEditingClientId(draft.clientId)
                       }}
-                      className={`text-sm text-gray-800 ${
-                        isExpanded ? '' : 'border-b border-gray-100'
+                      className={`text-sm text-gray-800 dark:text-gray-200 ${
+                        isExpanded ? '' : 'border-b border-gray-100 dark:border-gray-700'
                       } ${
                         isEditing
-                          ? 'bg-blue-50'
-                          : 'cursor-pointer hover:bg-gray-50'
+                          ? 'bg-blue-50 dark:bg-blue-900/20'
+                          : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700'
                       }`}
                     >
                       <td className="w-12 whitespace-nowrap px-2 py-2 text-center">
@@ -619,7 +635,7 @@ export function ApplicationDetail({
                             }}
                             aria-label={isExpanded ? 'Hide notes' : 'Show notes'}
                             title={isExpanded ? 'Hide notes' : 'Show notes'}
-                            className="inline-flex align-middle text-gray-400 hover:text-gray-700"
+                            className="inline-flex align-middle text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-300"
                           >
                             <ChevronIcon expanded={isExpanded} />
                           </button>
@@ -681,7 +697,9 @@ export function ApplicationDetail({
                         <>
                           <td className="px-4 py-2">
                             {draft.title || (
-                              <span className="text-gray-400">Untitled</span>
+                              <span className="text-gray-400 dark:text-gray-500">
+                                Untitled
+                              </span>
                             )}
                           </td>
                           <td className="px-4 py-2">
@@ -705,7 +723,7 @@ export function ApplicationDetail({
                             }}
                             aria-label="Done editing"
                             title="Done"
-                            className="mr-3 inline-flex text-green-600 hover:text-green-800"
+                            className="mr-3 inline-flex text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
                           >
                             <CheckIcon />
                           </button>
@@ -717,7 +735,7 @@ export function ApplicationDetail({
                             }}
                             aria-label="Edit event"
                             title="Edit"
-                            className="mr-3 inline-flex text-blue-600 hover:text-blue-800"
+                            className="mr-3 inline-flex text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                           >
                             <PencilIcon />
                           </button>
@@ -729,7 +747,7 @@ export function ApplicationDetail({
                           }}
                           aria-label="Delete event"
                           title="Delete"
-                          className="inline-flex text-red-600 hover:text-red-800"
+                          className="inline-flex text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
                         >
                           <TrashIcon />
                         </button>
@@ -737,8 +755,10 @@ export function ApplicationDetail({
                     </tr>
                     {isExpanded && (
                       <tr
-                        className={`border-b border-gray-100 ${
-                          isEditing ? 'bg-blue-50' : 'bg-gray-50/50'
+                        className={`border-b border-gray-100 dark:border-gray-700 ${
+                          isEditing
+                            ? 'bg-blue-50 dark:bg-blue-900/20'
+                            : 'bg-gray-50/50 dark:bg-gray-700/30'
                         }`}
                       >
                         <td colSpan={6} className="px-4 pb-3 pt-0">
@@ -751,7 +771,7 @@ export function ApplicationDetail({
                               placeholder="Interview notes — topics discussed, questions asked, impressions, next steps..."
                             />
                           ) : (
-                            <div className="max-h-96 overflow-y-auto whitespace-pre-wrap rounded p-3 text-sm text-gray-700">
+                            <div className="max-h-96 overflow-y-auto whitespace-pre-wrap rounded p-3 text-sm text-gray-700 dark:text-gray-300">
                               {draft.notes}
                             </div>
                           )}

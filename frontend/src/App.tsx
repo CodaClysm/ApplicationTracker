@@ -3,6 +3,8 @@ import { ApplicationDetail } from './components/ApplicationDetail'
 import { ApplicationFilters } from './components/ApplicationFilters'
 import { ApplicationForm } from './components/ApplicationForm'
 import { ApplicationList } from './components/ApplicationList'
+import { ThemeToggle } from './components/ThemeToggle'
+import { useTheme } from './hooks/useTheme'
 import {
   createApplication,
   deleteApplication,
@@ -15,6 +17,7 @@ function distinctSorted(values: string[]): string[] {
 }
 
 function App() {
+  const { theme, toggleTheme } = useTheme()
   const [applications, setApplications] = useState<Application[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -107,27 +110,32 @@ function App() {
         companyOptions={companyOptions}
         roleOptions={roleOptions}
         locationOptions={locationOptions}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen bg-gray-50 p-8 dark:bg-gray-900">
       <div className="mx-auto max-w-4xl">
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-3xl font-semibold text-gray-900">
+          <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-100">
             Job Application Tracker
           </h1>
-          <button
-            onClick={openCreateForm}
-            className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-          >
-            + Add Application
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+            <button
+              onClick={openCreateForm}
+              className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
+            >
+              + Add Application
+            </button>
+          </div>
         </div>
 
         {error && (
-          <p className="mb-4 rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>
+          <p className="mb-4 rounded bg-red-50 p-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>
         )}
 
         <ApplicationFilters
@@ -138,7 +146,7 @@ function App() {
         />
 
         {loading ? (
-          <p className="text-gray-500">Loading...</p>
+          <p className="text-gray-500 dark:text-gray-400">Loading...</p>
         ) : (
           <ApplicationList
             applications={filteredApplications}

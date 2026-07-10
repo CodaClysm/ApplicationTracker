@@ -66,10 +66,10 @@ export function Autocomplete({
         onFocus={() => setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
         onKeyDown={handleKeyDown}
-        className="mt-1 w-full rounded border border-gray-300 px-2 py-1"
+        className="mt-1 w-full rounded border border-gray-300 px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
       />
       {isOpen && suggestions.length > 0 && (
-        <ul className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto rounded border border-gray-200 bg-white shadow-lg">
+        <ul className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto rounded border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
           {suggestions.map((suggestion, index) => (
             <li
               key={suggestion}
@@ -79,8 +79,10 @@ export function Autocomplete({
                 e.preventDefault()
                 selectSuggestion(suggestion)
               }}
-              className={`cursor-pointer px-2 py-1 text-sm ${
-                index === highlightedIndex ? 'bg-blue-50' : 'hover:bg-gray-100'
+              className={`cursor-pointer px-2 py-1 text-sm dark:text-gray-100 ${
+                index === highlightedIndex
+                  ? 'bg-blue-50 dark:bg-blue-900/40'
+                  : 'hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
             >
               {suggestion}

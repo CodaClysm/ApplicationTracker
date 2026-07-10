@@ -42,12 +42,12 @@ function TrashIcon() {
 }
 
 const statusStyles: Record<string, string> = {
-  Interested: 'bg-gray-100 text-gray-700',
-  Applied: 'bg-blue-100 text-blue-700',
-  Interviewing: 'bg-amber-100 text-amber-700',
-  Offer: 'bg-green-100 text-green-700',
-  Rejected: 'bg-red-100 text-red-700',
-  Withdrawn: 'bg-gray-100 text-gray-500',
+  Interested: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
+  Applied: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+  Interviewing: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+  Offer: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300',
+  Rejected: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+  Withdrawn: 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
 }
 
 type SortColumn =
@@ -134,19 +134,21 @@ export function ApplicationList({
 
   if (applications.length === 0) {
     return (
-      <p className="text-gray-500">No applications yet. Add one to get started.</p>
+      <p className="text-gray-500 dark:text-gray-400">
+        No applications yet. Add one to get started.
+      </p>
     )
   }
 
   return (
-    <table className="w-full border-collapse overflow-hidden rounded-lg bg-white shadow-sm">
+    <table className="w-full border-collapse overflow-hidden rounded-lg bg-white shadow-sm dark:bg-gray-800">
       <thead>
-        <tr className="border-b border-gray-200 bg-gray-50 text-left text-sm text-gray-600">
+        <tr className="border-b border-gray-200 bg-gray-50 text-left text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
           {COLUMNS.map(({ key, label }) => (
             <th
               key={key}
               onClick={() => handleSort(key)}
-              className="cursor-pointer select-none px-4 py-2 font-medium hover:text-gray-900"
+              className="cursor-pointer select-none px-4 py-2 font-medium hover:text-gray-900 dark:hover:text-gray-100"
             >
               {label}
               {sort?.column === key && (
@@ -162,7 +164,7 @@ export function ApplicationList({
           <tr
             key={app.id}
             onClick={() => onEdit(app)}
-            className="cursor-pointer border-b border-gray-100 text-sm text-gray-800 hover:bg-gray-50"
+            className="cursor-pointer border-b border-gray-100 text-sm text-gray-800 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700"
           >
             <td className="px-4 py-2">{app.company}</td>
             <td className="px-4 py-2">{app.role}</td>
@@ -186,7 +188,7 @@ export function ApplicationList({
                 }}
                 aria-label="Edit application"
                 title="Edit"
-                className="mr-3 inline-flex text-blue-600 hover:text-blue-800"
+                className="mr-3 inline-flex text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
               >
                 <PencilIcon />
               </button>
@@ -197,7 +199,7 @@ export function ApplicationList({
                 }}
                 aria-label="Delete application"
                 title="Delete"
-                className="inline-flex text-red-600 hover:text-red-800"
+                className="inline-flex text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
               >
                 <TrashIcon />
               </button>
