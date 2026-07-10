@@ -4,7 +4,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import BASE_DIR, settings
 from app.database import Base, engine
-from app.routers import applications
+from app.routers import applications, events
 
 Base.metadata.create_all(bind=engine)
 
@@ -18,6 +18,7 @@ app.add_middleware(
 )
 
 app.include_router(applications.router)
+app.include_router(events.router)
 
 # If a production build of the frontend exists, serve it from this same process
 # so the app can run as a single server with no separate origin/CORS needed.

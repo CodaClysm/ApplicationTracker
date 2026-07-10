@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ApplicationDetail } from './components/ApplicationDetail'
 import { ApplicationFilters } from './components/ApplicationFilters'
 import { ApplicationForm } from './components/ApplicationForm'
 import { ApplicationList } from './components/ApplicationList'
@@ -6,7 +7,6 @@ import {
   createApplication,
   deleteApplication,
   listApplications,
-  updateApplication,
 } from './api/applications'
 import type { Application, ApplicationCreate, ApplicationStatus } from './types'
 
@@ -18,9 +18,7 @@ function App() {
   const [applications, setApplications] = useState<Application[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [editingApplication, setEditingApplication] = useState<Application | null>(
-    null,
-  )
+  const [detailApplicationId, setDetailApplicationId] = useState<number | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'All'>('All')
@@ -45,6 +43,11 @@ function App() {
     () => distinctSorted(applications.map((app) => app.role)),
     [applications],
   )
+  const detailApplication = useMemo(
+    () => applications.find((app) => app.id === detailApplicationId) ?? null,
+    [applications, detailApplicationId],
+  )
+
   const locationOptions = useMemo(
     () =>
       distinctSorted(
@@ -72,21 +75,19 @@ function App() {
   }
 
   function openCreateForm() {
-    setEditingApplication(null)
     setIsFormOpen(true)
   }
 
-  function openEditForm(application: Application) {
-    setEditingApplication(application)
-    setIsFormOpen(true)
+  function openDetail(application: Application) {
+    setDetailApplicationId(application.id)
+  }
+
+  function closeDetail() {
+    setDetailApplicationId(null)
   }
 
   async function handleSubmit(data: ApplicationCreate) {
-    if (editingApplication) {
-      await updateApplication(editingApplication.id, data)
-    } else {
-      await createApplication(data)
-    }
+    await createApplication(data)
     setIsFormOpen(false)
     await refreshApplications()
   }
@@ -95,6 +96,19 @@ function App() {
     if (!confirm('Delete this application?')) return
     await deleteApplication(id)
     await refreshApplications()
+  }
+
+  if (detailApplication) {
+    return (
+      <ApplicationDetail
+        application={detailApplication}
+        onClose={closeDetail}
+        onSaved={refreshApplications}
+        companyOptions={companyOptions}
+        roleOptions={roleOptions}
+        locationOptions={locationOptions}
+      />
+    )
   }
 
   return (
@@ -128,14 +142,13 @@ function App() {
         ) : (
           <ApplicationList
             applications={filteredApplications}
-            onEdit={openEditForm}
+            onEdit={openDetail}
             onDelete={handleDelete}
           />
         )}
 
         {isFormOpen && (
           <ApplicationForm
-            initialData={editingApplication ?? undefined}
             onSubmit={handleSubmit}
             onCancel={() => setIsFormOpen(false)}
             companyOptions={companyOptions}

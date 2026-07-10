@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Autocomplete } from './Autocomplete'
 import { APPLICATION_STATUSES } from '../types'
+import { toFormData } from '../utils'
 import type { Application, ApplicationCreate } from '../types'
 
 interface ApplicationFormProps {
@@ -10,33 +11,6 @@ interface ApplicationFormProps {
   companyOptions: string[]
   roleOptions: string[]
   locationOptions: string[]
-}
-
-function toFormData(app?: Application): ApplicationCreate {
-  if (!app) {
-    return {
-      company: '',
-      role: '',
-      location: '',
-      date_posted: '',
-      date_applied: '',
-      status: 'Interested',
-      job_posting_url: '',
-      job_summary: '',
-      notes: '',
-    }
-  }
-  return {
-    company: app.company,
-    role: app.role,
-    location: app.location ?? '',
-    date_posted: app.date_posted ?? '',
-    date_applied: app.date_applied ?? '',
-    status: app.status,
-    job_posting_url: app.job_posting_url ?? '',
-    job_summary: app.job_summary ?? '',
-    notes: app.notes ?? '',
-  }
 }
 
 export function ApplicationForm({

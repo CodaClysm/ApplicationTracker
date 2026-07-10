@@ -2,7 +2,7 @@ from datetime import date, datetime
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ApplicationStatus(str, Enum):
@@ -44,6 +44,35 @@ class ApplicationUpdate(BaseModel):
 
 class ApplicationRead(ApplicationBase):
     id: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class EventBase(BaseModel):
+    title: str
+    event_date: date = Field(default_factory=date.today)
+    notes: Optional[str] = None
+    contact_name: Optional[str] = None
+    location: Optional[str] = None
+
+
+class EventCreate(EventBase):
+    pass
+
+
+class EventUpdate(BaseModel):
+    title: Optional[str] = None
+    event_date: Optional[date] = None
+    notes: Optional[str] = None
+    contact_name: Optional[str] = None
+    location: Optional[str] = None
+
+
+class EventRead(EventBase):
+    id: int
+    application_id: int
     created_at: datetime
     updated_at: datetime
 

@@ -37,3 +37,25 @@ export interface ApplicationCreate {
 }
 
 export type ApplicationUpdate = Partial<ApplicationCreate>
+
+export interface Event {
+  id: number
+  application_id: number
+  title: string
+  event_date: string
+  notes: string | null
+  contact_name: string | null
+  location: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface EventCreate {
+  title: string
+  event_date?: string
+  notes?: string | null
+  contact_name?: string | null
+  location?: string | null
+}
+
+export type EventUpdate = Partial<EventCreate>
