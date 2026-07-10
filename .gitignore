@@ -1,0 +1,15 @@
+# Python
+backend/venv/
+__pycache__/
+*.pyc
+
+# Local config / secrets
+backend/.env
+
+# SQLite database
+backend/applications.db
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
